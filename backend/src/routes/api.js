@@ -7,7 +7,8 @@ import {
   listarReclutas,
   crearRecluta,
   listarMisiones,
-  crearMision
+  crearMision,
+  ObtenerPersonaje
 } from '../controllers/api.controller.js'
 
 const router = Router()
@@ -15,6 +16,7 @@ const router = Router()
 router.use(verificarToken)
 
 router.get('/personajes', listarPersonajes)
+router.get('/personajes/:id', ObtenerPersonaje)
 
 router.get('/equipos', listarEquipos)
 router.post('/equipos', crearEquipo)
