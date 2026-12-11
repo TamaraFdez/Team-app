@@ -1,13 +1,14 @@
 import jwt from 'jsonwebtoken'
-import db from '../config/database.js'
+import Usuario from '../models/Usuario.js'
 import { COOKIE_NAME } from '../config/auth.js'
+import { usuarioPublico } from '../utils/validacionesUsuario.js'
 
 export async function verificarToken(req, res, next) {
   const token = req.cookies[COOKIE_NAME]
 
   if (!token) {
     return res.status(401).json({
-      mensaje: 'No has iniciado sesión'
+      mensaje: 'Alto ahí. Identifícate antes de entrar al cuartel general.'
     })
   }
 
@@ -15,7 +16,7 @@ export async function verificarToken(req, res, next) {
     console.error('JWT_SECRET no está configurado')
 
     return res.status(500).json({
-      mensaje: 'Error de configuración del servidor'
+      mensaje: 'El cuartel general no está bien configurado. Avisa a los técnicos.'
     })
   }
 
@@ -25,30 +26,26 @@ export async function verificarToken(req, res, next) {
     datosToken = jwt.verify(token, process.env.JWT_SECRET)
   } catch {
     return res.status(401).json({
-      mensaje: 'La sesión ha caducado o no es válida'
+      mensaje: 'Tu pase de comandante ha caducado. Vuelve a identificarte.'
     })
   }
 
   try {
-    const [usuarios] = await db.execute(
-      `SELECT id, nombre_usuario, alineamiento, avatar
-       FROM usuario
-       WHERE id = ?`,
-      [datosToken.sub]
-    )
+    const usuario = await Usuario.findByPk(datosToken.sub)
 
-    if (usuarios.length === 0) {
+    if (!usuario) {
       return res.status(401).json({
-        mensaje: 'El usuario ya no existe'
+        mensaje: 'Este comandante ha desaparecido de los registros.'
       })
     }
 
-    req.user = {
-      id: usuarios[0].id,
-      nombreUsuario: usuarios[0].nombre_usuario,
-      alineamiento: usuarios[0].alineamiento,
-      avatar: usuarios[0].avatar
+    if (datosToken.version !== usuario.versionToken) {
+      return res.status(401).json({
+        mensaje: 'Tu pase ya no vale: la contraseña ha cambiado. Vuelve a identificarte.'
+      })
     }
+
+    req.user = usuarioPublico(usuario)
 
     next()
 
@@ -56,7 +53,7 @@ export async function verificarToken(req, res, next) {
     console.error('Error verificando usuario:', error)
 
     return res.status(500).json({
-      mensaje: 'Error al comprobar la sesión'
+      mensaje: 'No hemos podido comprobar tu pase. Inténtalo de nuevo.'
     })
   }
 }

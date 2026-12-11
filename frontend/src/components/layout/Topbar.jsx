@@ -1,6 +1,6 @@
 
 import { useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/useAuth'
 import { rutaAvatar } from '../../data/avatares'
 
@@ -28,11 +28,16 @@ const paginas = {
   '/historial': {
     titulo: 'Historial',
     sub: 'Todo lo que han hecho tus equipos.'
+  },
+  '/perfil': {
+    titulo: 'Mi perfil',
+    sub: 'Hasta los héroes cambian de traje de vez en cuando.'
   }
 }
 
 export default function Topbar({ menuLateralAbierto, onAlternarMenuLateral }) {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const { usuario, cerrarSesion } = useAuth()
 
   const [tema, setTema] = useState(
@@ -47,6 +52,11 @@ export default function Topbar({ menuLateralAbierto, onAlternarMenuLateral }) {
     const nuevo = tema === 'ciber' ? 'comic' : 'ciber'
     document.documentElement.dataset.tema = nuevo
     setTema(nuevo)
+  }
+
+  function irAPerfil() {
+    setMenuAbierto(false)
+    navigate('/perfil')
   }
 
   async function handleCerrarSesion() {
@@ -116,9 +126,9 @@ export default function Topbar({ menuLateralAbierto, onAlternarMenuLateral }) {
             <div className="app-topbar-desplegable">
               <button
                 className="app-topbar-opcion"
-                disabled
-                title="Disponible próximamente"
+                onClick={irAPerfil}
               >
+                <i className="fa-solid fa-user-pen" aria-hidden="true"></i>
                 Mi perfil
               </button>
 

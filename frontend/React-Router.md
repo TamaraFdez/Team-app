@@ -1,177 +1,99 @@
-## Decisión: navegación con React Router
+# Rutas con React Router
 
-### ¿Por qué?
-La aplicación tiene varias pantallas (reclutar, equipos, misiones, historial...) y
-queremos que cada una tenga su propia URL, que el botón "atrás" del navegador
-funcione y que se pueda recargar o compartir un enlace sin volver al inicio.
-Para eso usamos **React Router** (`react-router-dom`), la librería estándar de React.
+Queríamos que cada pantalla tuviera su propia URL, que el botón de atrás del
+navegador funcionara y que al recargar no volvieras al inicio. Para eso usamos
+React Router (`react-router-dom`), que cambia el componente que se ve según la URL
+sin recargar la página.
 
-### ¿Qué es?
-React Router muestra un componente u otro según la URL, **sin recargar la página**.
-Una "página" es simplemente un componente de React asociado a una ruta.
+## Cómo está montado
 
-Usamos el **modo declarativo** (`BrowserRouter` + `Routes` + `Route`), que es el recomendado
-para una SPA con Vite y sin renderizado en servidor. Vale tanto para la v6 como para la v7
-(en la v7 el paquete se llama `react-router`, y `react-router-dom` sigue funcionando porque
-reexporta lo mismo).
-
-### Piezas que usamos
-| Pieza | Para qué sirve |
-|---|---|
-| `BrowserRouter` | Envuelve la app (en `main.jsx`) y activa el router |
-| `Routes` / `Route` | Une una URL (`path`) con un componente (`element`) |
-| `Layout` + `Outlet` | Parte común (navbar) y hueco donde se pinta la página activa |
-| `NavLink` / `Link` | Enlaces entre páginas, sin recargar. `NavLink` añade la clase `active` |
-| `useParams` | Lee parámetros de la URL (por ejemplo el `id` en `/equipos/3`) |
-| `useNavigate` | Cambia de página desde código (por ejemplo tras guardar un equipo) |
-
-### Montaje
-
-`StrictMode` por fuera, `BrowserRouter` dentro, y la app dentro de todo:
+`main.jsx` envuelve la app en `BrowserRouter`. Las rutas están todas en `App.jsx`, y
+lo hemos dividido en dos grupos:
 
 ```jsx
-// main.jsx
-createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </StrictMode>
-);
-```
+<Route element={<PublicRoute />}>
+  <Route path="/sesion" element={<Login />} />
+  <Route path="/registro" element={<Registro />} />
+</Route>
 
-```jsx
-// App.jsx
-<Routes>
+<Route element={<ProtectedRoute />}>
   <Route path="/" element={<Layout />}>
-    <Route index element={<Reclutar />} />          {/* se ve en "/" */}
-    <Route path="reclutas" element={<Reclutas />} />
-    <Route path="equipos" element={<Equipos />} />
-    <Route path="equipos/:id" element={<EquipoDetalle />} />
+    <Route index element={<Dashboard />} />
     <Route path="misiones" element={<Misiones />} />
-    <Route path="historial" element={<Historial />} />
-    <Route path="*" element={<NoEncontrado />} />   {/* 404, siempre al final */}
+    ...
+    <Route path="*" element={<NoEncontrado />} />
   </Route>
-</Routes>
+</Route>
 ```
 
-- `index` = la ruta hija que se muestra cuando la URL es justo la del padre.
-- En las rutas hijas el `path` va **sin** barra inicial (`"misiones"`, no `"/misiones"`).
+Las públicas son el login y el registro. Si ya has iniciado sesión, `PublicRoute` te
+manda al panel, porque no tiene sentido volver a ver el login.
 
-### Páginas
-| URL | Archivo | Qué hace |
+Las privadas van dentro de `ProtectedRoute`, que hace lo contrario: si no hay sesión
+te manda a `/sesion`. Mientras `AuthProvider` todavía está preguntando al backend si
+hay sesión, enseña el `Cargando` para que no parpadee el login.
+
+Dentro de las privadas está `Layout`, que pinta el menú lateral y la barra de
+arriba. Donde pone `<Outlet />` es donde aparece la página de la ruta en la que
+estás.
+
+Un par de detalles que nos costaron:
+
+- `index` es la página que sale cuando la URL es justo la del padre (`/`).
+- En las rutas hijas el `path` va sin barra delante: `"misiones"`, no `"/misiones"`.
+- `path="*"` es el 404 y tiene que ir al final.
+
+## Las páginas
+
+| URL | Archivo | Estado |
 |---|---|---|
-| `/` | `pages/Reclutar.jsx` | Aceptar o rechazar reclutas |
-| `/reclutas` | `pages/Reclutas.jsx` | Lista de reclutados |
-| `/equipos` | `pages/Equipos.jsx` | Gestionar equipos |
-| `/equipos/:id` | `pages/EquipoDetalle.jsx` | Detalle de un equipo |
-| `/misiones` | `pages/Misiones.jsx` | Elegir misión y ver % de éxito |
-| `/historial` | `pages/Historial.jsx` | Misiones completadas |
-| `*` | `pages/NoEncontrado.jsx` | Página 404 |
+| `/sesion` | `Login.jsx` | Hecha |
+| `/registro` | `Registro.jsx` | Hecha |
+| `/` | `Dashboard.jsx` | Diseño hecho, con datos de prueba |
+| `/reclutar` | `Reclutar.jsx` | Diseño hecho, falta guardar la decisión |
+| `/reclutas` | `Reclutas.jsx` | Por hacer |
+| `/equipos` | `Equipos.jsx` | Por hacer |
+| `/misiones` | `Misiones.jsx` | Por hacer |
+| `/historial` | `Historial.jsx` | Por hacer |
+| `/perfil` | `Perfil.jsx` | Hecha |
 
-### Cómo añadir una página nueva
-1. Crear el componente en `src/pages/` (por ejemplo `Ajustes.jsx`).
-2. Añadir su ruta en `src/App.jsx`:
-   ```jsx
-   <Route path="ajustes" element={<Ajustes />} />
-   ```
-3. Añadir el enlace en la navbar (`src/components/Layout.jsx`):
-   ```jsx
-   <NavLink to="/ajustes">Ajustes</NavLink>
-   ```
+## Añadir una página nueva
 
-Un `.jsx` vacío da error: siempre tiene que exportar un componente (`export default`).
+1. Crear el componente en `src/pages/`. Aunque esté vacío tiene que tener un
+   `export default`, si no, la app no compila.
+2. Añadir su `<Route>` en `App.jsx`, dentro del `Layout` si es privada.
+3. Añadir el enlace al array `enlaces` de `components/layout/Navbar.jsx`.
+4. Añadir su título y subtítulo en el objeto `paginas` de `components/layout/Topbar.jsx`.
 
-### Reglas
-- Usar siempre `Link` o `NavLink` en vez de `<a href>`: el `<a>` recarga toda la
-  página y se pierde el estado de React.
-- Los parámetros de la URL llegan como **texto**: usar `Number(id)` si se compara
-  con un número.
-- En producción, nginx necesita `try_files $uri /index.html;` (ya está en
-  `nginx.conf`), si no, recargar en `/equipos` da un 404.
-- El enlace a la raíz lleva `end` (`<NavLink to="/" end>`), si no, siempre aparece activo
-  porque todas las rutas empiezan por `/`.
+## Cosas que conviene saber
 
-### Tips útiles
+Usamos `NavLink` o `Link` en vez de `<a href>`. Un `<a>` recarga la página entera y
+se pierde todo lo que hay en memoria, sesión incluida.
 
-**`NavLink` con clase propia**
-```jsx
-<NavLink
-  to="/equipos"
-  className={({ isActive }) => (isActive ? "link activo" : "link")}
->
-  Equipos
-</NavLink>
-```
+El enlace a `/` lleva `end`. Sin él siempre sale marcado como activo, porque todas
+las rutas empiezan por `/`.
 
-**`useNavigate`: navegar por código**
+Para cambiar de página desde el código (por ejemplo después de guardar) está
+`useNavigate`:
+
 ```jsx
 const navigate = useNavigate();
-navigate("/equipos");                     // ir a una ruta
-navigate(-1);                             // volver atrás
-navigate("/login", { replace: true });    // sin dejar rastro en el historial
+navigate("/equipos");
+navigate(-1);
+navigate("/sesion", { replace: true });
 ```
 
-**`useSearchParams`: filtros en la URL (`/misiones?estado=activa`)**
-```jsx
-const [params, setParams] = useSearchParams();
-const estado = params.get("estado");
-setParams({ estado: "completada" });
-```
+Con `replace` la página actual no se queda en el historial, así que darle a atrás no
+vuelve a ella. Es lo que hacen `ProtectedRoute` y `PublicRoute` con `<Navigate replace />`.
 
-**`useLocation` y pasar datos entre páginas**
-```jsx
-navigate("/historial", { state: { desdeMision: 5 } });
-// en la otra página:
-const { state } = useLocation();
-```
-El `state` se pierde si se recarga o se entra directo por URL. Para datos importantes,
-usar `params` o `search params`.
+Los parámetros de la URL (`/equipos/:id`) se leen con `useParams()` y llegan siempre
+como texto. Si se van a comparar con un número, hay que pasarlos con `Number(id)`.
 
-**Redirecciones**
-```jsx
-<Route path="inicio" element={<Navigate to="/" replace />} />
-```
+## Si algo no va
 
-### Rutas protegidas (para cuando haya login)
-
-El login va **fuera del Layout** (sin navbar). Las rutas internas se envuelven en una
-ruta protegida:
-
-```jsx
-// components/RutaProtegida.jsx
-import { Navigate, Outlet } from "react-router-dom";
-
-export default function RutaProtegida() {
-  const logueado = localStorage.getItem("token"); // ajustar a cómo se guarde la sesión
-  return logueado ? <Outlet /> : <Navigate to="/login" replace />;
-}
-```
-
-```jsx
-<Routes>
-  <Route path="/login" element={<Login />} />
-
-  <Route element={<RutaProtegida />}>
-    <Route path="/" element={<Layout />}>
-      {/* rutas internas */}
-    </Route>
-  </Route>
-</Routes>
-```
-
-### Errores típicos
-| Síntoma | Causa probable |
-|---|---|
-| Pantalla en blanco | Falta `BrowserRouter` o falta un archivo importado |
-| La navbar se ve pero la página no | Falta `<Outlet />` en el `Layout` |
-| Error "Failed to resolve import" | El archivo no existe o la ruta del `import` está mal |
-| `.jsx` vacío da error | Tiene que exportar un componente |
-| El enlace "/" siempre activo | Falta el `end` en el `NavLink` |
-| 404 al recargar en producción | Falta `try_files $uri /index.html;` en nginx |
-| `console.log` se ejecuta dos veces | Es `StrictMode` en desarrollo, en producción no pasa |
-| `id` no coincide al comparar | El parámetro llega como texto: usar `Number(id)` |
-
-### Para más adelante
-`createBrowserRouter` + `RouterProvider` (modo de datos), `loader`, `action`, `errorElement`
-y `lazy` (carga diferida de páginas). No hacen falta para esta app.
+- **Pantalla en blanco**: falta un archivo que se importa o hay un error en consola.
+- **Se ve el menú pero no la página**: falta el `<Outlet />` en el `Layout`.
+- **`Failed to resolve import`**: la ruta del import está mal o las mayúsculas no
+  coinciden con el nombre del archivo.
+- **Un `console.log` sale dos veces**: es `StrictMode`, solo pasa en desarrollo.
+- **404 al recargar en producción**: falta `try_files` en `nginx.conf` (ya está puesto).

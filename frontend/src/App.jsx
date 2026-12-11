@@ -10,6 +10,7 @@ import Reclutar from "./pages/Reclutar";
 import Historial from "./pages/Historial";
 import NoEncontrado from "./pages/NoEncontrado";
 import Dashboard from "./pages/Dashboard";
+import Perfil from "./pages/Perfil";
 import { AuthProvider } from "./context/AuthContext";
 import PublicRoute from "./routes/PublicRoutes";
 
@@ -32,6 +33,7 @@ export default function App() {
       <Route path="reclutas" element={<Reclutas />} />
       <Route path="reclutar" element={<Reclutar />} />
       <Route path="historial" element={<Historial />} />
+      <Route path="perfil" element={<Perfil />} />
       <Route path="*" element={<NoEncontrado />} />
     </Route>
   </Route>

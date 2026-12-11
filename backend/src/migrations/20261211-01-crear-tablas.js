@@ -1,16 +1,9 @@
-
-import db from './database.js'
-
 const tablas = [
   `CREATE TABLE IF NOT EXISTS usuario (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre_usuario VARCHAR(50) NOT NULL UNIQUE,
     hash_contrasena VARCHAR(255) NOT NULL,
-    alineamiento ENUM(
-      'Héroe',
-      'Neutral',
-      'Villano'
-    ) NOT NULL,
+    alineamiento ENUM('Héroe', 'Neutral', 'Villano') NOT NULL,
     avatar VARCHAR(500)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
@@ -36,21 +29,15 @@ const tablas = [
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     usuario_id INT UNSIGNED NOT NULL,
     personaje_id INT UNSIGNED NOT NULL,
-    estado ENUM('pendiente', 'aceptado', 'rechazado')
-      NOT NULL DEFAULT 'pendiente',
+    estado ENUM('pendiente', 'aceptado', 'rechazado') NOT NULL DEFAULT 'pendiente',
     equipo_id INT UNSIGNED NULL,
     fecha_reclutamiento DATETIME NULL,
-
-    UNIQUE KEY uq_recluta_usuario_personaje
-      (usuario_id, personaje_id),
-
+    UNIQUE KEY uq_recluta_usuario_personaje (usuario_id, personaje_id),
     CONSTRAINT fk_recluta_usuario
       FOREIGN KEY (usuario_id) REFERENCES usuario(id)
       ON DELETE CASCADE,
-
     CONSTRAINT fk_recluta_personaje
       FOREIGN KEY (personaje_id) REFERENCES personaje(id),
-
     CONSTRAINT fk_recluta_equipo
       FOREIGN KEY (equipo_id) REFERENCES equipo(id)
       ON DELETE SET NULL
@@ -74,20 +61,22 @@ const tablas = [
     ) NOT NULL DEFAULT 'Pendiente',
     fecha_inicio DATETIME NOT NULL,
     fecha_finalizacion DATETIME NOT NULL,
-
     CONSTRAINT fk_mision_usuario
       FOREIGN KEY (usuario_id) REFERENCES usuario(id)
       ON DELETE CASCADE,
-
     CONSTRAINT fk_mision_equipo
       FOREIGN KEY (equipo_id) REFERENCES equipo(id)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`
 ]
 
-export async function inicializarTablas() {
+export async function up(queryInterface) {
   for (const sql of tablas) {
-    await db.query(sql)
+    await queryInterface.sequelize.query(sql)
   }
+}
 
-  console.log('Estructura de la base de datos preparada')
+export async function down(queryInterface) {
+  for (const tabla of ['historial_misiones', 'recluta', 'equipo', 'personaje', 'usuario']) {
+    await queryInterface.dropTable(tabla)
+  }
 }

@@ -1,31 +1,26 @@
 @import url('https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Quicksand:wght@300..700&family=Rajdhani:wght@300;400;500;600;700&display=swap');
-/* ═══════════════════════════════════════════════════════════════
-   Colores, texto y formas según el diseño. 
-   Dos temas:
-     · ciber  (cian + rosa, neón)      → el de por defecto
-     · comic  (amarillo + rosa, bordes negros y sombras duras)
-
-   Para elegir:  <html data-tema="comic">
-            o:   document.documentElement.dataset.tema = 'comic'
-   ═══════════════════════════════════════════════════════════════ */
+/*
+  Aquí están todos los colores, fuentes y medidas de la app.
+  Hay dos temas: ciber (cian y rosa, tipo neón) y comic (amarillo y rosa, con
+  bordes negros y sombras duras). Arrancamos con comic porque lo pone index.html
+  (<html data-tema="comic">) y el botón "Estilo" de la topbar cambia de uno a otro.
+*/
 
 
-/* ═══════════════════════════════════════════════════════════════
-   1. LO COMÚN A LOS DOS TEMAS (texto, espacios, medidas, formas)
-   ═══════════════════════════════════════════════════════════════ */
+/* Lo común a los dos temas (texto, espacios, medidas, formas) */
 :root {
-    /* ── COLORES · marca ─────────────────────────────────────────── */
+    /* Colores: marca */
   --color-primario-marca:        #70C9AF;   /* verde del logo */
   --color-primario-hover-marca:  #8ADBC3;   /* más claro, al pasar el ratón */
   --color-primario-activo-marca: #58B196;   /* más oscuro, al pulsar */
   --color-primario-suave-marca:  rgba(112, 201, 175, 0.15);  /* fondos tenues */
 
-  /* ── TEXTO · familias ────────────────────────────────────────── */
+  /* Texto: familias */
   --fuente-titulo: 'Rajdhani', 'Arial Narrow', Impact, sans-serif;  /* títulos, cifras grandes, nombres de personaje */
   --fuente-texto:  'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;  /* texto, botones, menús */
   --fuente-mono:   'JetBrains Mono', ui-monospace, Consolas, monospace;  /* estadísticas, %, tiempos, fechas */
 
-  /* ── TEXTO */
+  /* Texto */
   --fuente-titular-1: 700 3.5rem/3.5rem var(--fuente-titulo);   /* 56/56 */
   --fuente-titular-2: 700 2.5rem/3rem   var(--fuente-titulo);   /* 40/48 */
   --fuente-titular-3: 700 1.75rem/1.875rem var(--fuente-titulo);/* 28/30 */
@@ -35,16 +30,16 @@
   --fuente-dato:      400 1.25rem/1.5rem var(--fuente-mono);    /* 20/24 */
   --fuente-nota:      400 0.75rem/1rem  var(--fuente-mono);     /* 12/16 */
 
-  /* ── TEXTO · tamaños sueltos ─────── */
-  --texto-xs:   0.75rem;    /* 12px · nota */
-  --texto-sm:   0.875rem;   /* 14px · botón */
-  --texto-base: 1rem;       /* 16px · cuerpo */
-  --texto-md:   1.125rem;   /* 18px · subtítulo */
-  --texto-lg:   1.25rem;    /* 20px · dato */
-  --texto-xl:   1.75rem;    /* 28px · titular 3 */
-  --texto-2xl:  2.5rem;     /* 40px · titular 2 */
+  /* Texto: tamaños sueltos */
+  --texto-xs:   0.75rem;    /* 12px, nota */
+  --texto-sm:   0.875rem;   /* 14px, botón */
+  --texto-base: 1rem;       /* 16px, cuerpo */
+  --texto-md:   1.125rem;   /* 18px, subtítulo */
+  --texto-lg:   1.25rem;    /* 20px, dato */
+  --texto-xl:   1.75rem;    /* 28px, titular 3 */
+  --texto-2xl:  2.5rem;     /* 40px, titular 2 */
   --texto-3xl:  2.5rem;     /* (alias de 2xl) */
-  --texto-4xl:  3.5rem;     /* 56px · titular 1 */
+  --texto-4xl:  3.5rem;     /* 56px, titular 1 */
 
   --peso-normal:  400;
   --peso-medio:   500;
@@ -59,7 +54,7 @@
   --letras-marca:        0.12em;
   --letras-destacado:    0.2em;
 
-  /* ── FORMAS · figuras recortadas ─────────────────────────────── */
+  /* Formas: figuras recortadas */
   /* Ficha cortada: rectángulo con la esquina inferior derecha cortada
      (indicadores y cifras, p. ej. "24/30") */
   --corte-ficha: 20px;
@@ -77,7 +72,7 @@
   /* Sello inclinado: etiquetas con 4° de giro */
   --giro-sello: -4deg;
   --inclinacion-sello: rotate(var(--giro-sello));
-  /* Circular: avatares y botones de deslizar → border-radius: var(--radio-total) */
+  /* Circular: avatares y botones de deslizar, con border-radius: var(--radio-total) */
   --radio-total: 9999px;
 
   /* (compatibilidad con el CSS anterior: ya no se aplican a botones) */
@@ -85,7 +80,7 @@
   --inclinacion-boton: none;
   --inclinacion-boton-hover: none;
 
-  /* ── FORMAS ───────────────────────────────--------------───────── */
+  /* Espacios */
   --espacio-1:  0.25rem;   /*  4px */
   --espacio-2:  0.5rem;    /*  8px */
   --espacio-3:  0.75rem;   /* 12px */
@@ -95,7 +90,7 @@
   --espacio-7:  3rem;      /* 48px */
   --espacio-8:  4rem;      /* 64px */
 
-  /* ── FORMAS ───────────────────----------------------------───── */
+  /* Medidas */
   --ancho-aside:      220px;
   --ancho-contenido:  1600px;
   --alto-navbar:      64px;
@@ -110,6 +105,8 @@
   --borde-separador:  1px;
 
   --tamano-avatar-sm: 26px;
+  --tamano-avatar-lg: 96px;
+  --ancho-perfil:     760px;
   --tamano-icono:     44px;
   --tamano-grafico:   48px;
   --tamano-spinner:   56px;
@@ -124,21 +121,19 @@
   --alto-ilustracion-auth-sm:    200px;
   --alto-logo-auth:              78px;
 
-  /* ── MOVIMIENTO ──────────────────────────────────────────────── */
+  /* Movimiento */
   --transicion-rapida: 120ms ease;
   --transicion-media:  220ms ease;
   --transicion-lenta:  400ms ease;
 
-  /* ── CAPAS (z-index) ─────────────────────────────────────────── */
+  /* Capas (z-index) */
   --capa-aside:  10;
   --capa-modal:  100;
   --capa-toast:  200;
 }
 
 
-/* ═══════════════════════════════════════════════════════════════
-   2. TEMA CIBER 
-   ═══════════════════════════════════════════════════════════════ */
+/* Tema ciber */
 :root,
 :root[data-tema="ciber"] {
   /* paleta del diseño */
@@ -166,7 +161,7 @@
   --borde-medio:  2px;
   --borde-grueso: 3px;
 
-  /* esquinas: pequeña 8 · media 14 · grande 22 */
+  /* esquinas: pequeña 8, media 14 y grande 22 */
   --radio-xs: 4px;
   --radio-sm: 8px;      /* botones, chips y campos */
   --radio-md: 14px;     /* tarjetas y paneles */
@@ -183,9 +178,7 @@
 }
 
 
-/* ═══════════════════════════════════════════════════════════════
-   3. TEMA COMIC
-   ═══════════════════════════════════════════════════════════════ */
+/* Tema comic */
 :root[data-tema="comic"] {
   /* paleta del diseño */
   --color-primario:             #FFC93C;
@@ -212,7 +205,7 @@
   --borde-medio:  3px;
   --borde-grueso: 4px;
 
-  /* esquinas: pequeña 4 · media 6 · grande 10 */
+  /* esquinas: pequeña 4, media 6 y grande 10 */
   --radio-xs: 2px;
   --radio-sm: 4px;      /* botones, chips y campos */
   --radio-md: 6px;      /* tarjetas y paneles */
@@ -227,10 +220,7 @@
 }
 
 
-/* ═══════════════════════════════════════════════════════════════
-   4. NOMBRES DERIVADOS (se calculan solos a partir de la paleta
-      del tema activo; no hace falta tocarlos al cambiar de tema)
-   ═══════════════════════════════════════════════════════════════ */
+/* Nombres derivados: salen de la paleta del tema activo, no hay que tocarlos al cambiar de tema */
 :root {
   /* texto y fondos */
   --color-texto:                var(--color-sobre-fondo);
@@ -267,4 +257,4 @@
 }
 
 /* Puntos de corte (los @media no aceptan var()):
-   móvil hasta 600px · tablet 601–900px · escritorio desde 901px */
+   móvil hasta 600px, tablet de 601 a 900px y escritorio desde 901px */

@@ -1,8 +1,8 @@
-/* ── Reset mínimo ── */
+/* Reset mínimo */
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; padding:0;}
 
-/* ── Base ── */
+/* Base */
 body {
   background: var(--color-fondo);
   color: var(--color-texto);

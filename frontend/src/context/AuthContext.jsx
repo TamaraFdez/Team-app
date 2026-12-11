@@ -7,13 +7,20 @@ import { obtenerSesion, cerrarSesionAPI } from "../api/auth";
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
   const [cargando, setCargando] = useState(true);
+  const [aviso, setAviso] = useState("");
 
   async function cerrarSesion() {
     try {
       await cerrarSesionAPI();
     } finally {
+      setAviso("");
       setUsuario(null);
     }
+  }
+
+  function salirConAviso(mensaje) {
+    setAviso(mensaje);
+    setUsuario(null);
   }
 
   useEffect(() => {
@@ -40,6 +47,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     function alCaducar() {
+      setAviso("");
       setUsuario(null);
     }
     window.addEventListener("sesion-caducada", alCaducar);
@@ -49,7 +57,7 @@ export function AuthProvider({ children }) {
   return (
     // solo pasa lo que le pongas en value
     <AuthContext.Provider
-      value={{ usuario, cargando, guardarUsuario: setUsuario, cerrarSesion }}
+      value={{ usuario, cargando, aviso, guardarUsuario: setUsuario, cerrarSesion, salirConAviso }}
     >
       {children}
     </AuthContext.Provider>

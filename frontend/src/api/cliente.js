@@ -20,9 +20,9 @@ export async function enviar(ruta, datos = null, metodo = "POST") {
     res = await fetch(`/api/${ruta}`, opciones);
   } catch (error) {
     if (error.name === "TimeoutError") {
-      throw new Error("El servidor tarda demasiado en responder. Inténtalo más tarde.", { cause: error });
+      throw new Error("El cuartel general tarda demasiado en responder. Inténtalo en un rato.", { cause: error });
     }
-    throw new Error("No se ha podido conectar con el servidor.", { cause: error });
+    throw new Error("No hay señal con el cuartel general. Comprueba que el servidor está en marcha.", { cause: error });
   }
 
   const json = await res.json().catch(() => ({}));
@@ -32,7 +32,7 @@ export async function enviar(ruta, datos = null, metodo = "POST") {
   }
 
   if (!res.ok) {
-    throw new Error(json.mensaje || `Error ${res.status}: el servidor no responde`);
+    throw new Error(json.mensaje || `El cuartel general ha respondido con un error (${res.status}).`);
   }
 
   return json;

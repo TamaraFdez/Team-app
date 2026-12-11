@@ -4,13 +4,8 @@ import { registro } from "../api/auth";
 import { useAuth } from "../context/useAuth";
 import "../styles/auth.css";
 import authBackground from "../assets/backgrounds/siluetas-1.png";
-import { AVATARES, rutaAvatar } from "../data/avatares";
-
-const alineamientos = [
-  "Héroe",
-  "Neutral",
-  "Villano"
-];
+import SelectorAlineamiento from "../components/usuario/SelectorAlineamiento";
+import SelectorAvatar from "../components/usuario/SelectorAvatar";
 
 export default function Registro() {
   const [nombreUsuario, setNombreUsuario] = useState("");
@@ -38,7 +33,7 @@ export default function Registro() {
       guardarUsuario(data.usuario);
       navigate("/");
     } catch (err) {
-      setError(err.message || "No se ha podido crear la cuenta.");
+      setError(err.message || "No hemos podido darte de alta.");
     } finally {
       setCargando(false);
     }
@@ -99,49 +94,8 @@ export default function Registro() {
                 required
               />
 
-              <fieldset className="auth-alineamiento">
-                <legend>Elige tu alineamiento</legend>
-
-                <div className="auth-grid-alineamiento">
-                  {alineamientos.map((item) => (
-                    <label
-                      key={item}
-                      className={`auth-opcion-alineamiento ${alineamiento === item ? "seleccionado" : ""}`}
-                    >
-                      <input
-                        type="radio"
-                        name="alineamiento"
-                        value={item}
-                        checked={alineamiento === item}
-                        onChange={(e) => setAlineamiento(e.target.value)}
-                        required
-                      />
-                      <span>{item}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset className="auth-avatares">
-                <legend>Elige tu avatar (opcional)</legend>
-
-                <div className="auth-grid-avatares">
-                  {AVATARES.map((id) => (
-                    <label
-                      key={id}
-                      className={`auth-opcion-avatar ${avatar === id ? "seleccionado" : ""}`}
-                    >
-                      <input
-                        type="radio"
-                        name="avatar"
-                        value={id}
-                        checked={avatar === id}
-                        onChange={() => setAvatar(id)}
-                      />
-                      <img src={rutaAvatar(id)} alt={`Avatar ${id}`} />
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+              <SelectorAlineamiento valor={alineamiento} onCambiar={setAlineamiento} />
+              <SelectorAvatar valor={avatar} onCambiar={setAvatar} />
 
               {error && <p className="auth-error">{error}</p>}
 

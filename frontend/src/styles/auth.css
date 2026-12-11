@@ -1,6 +1,4 @@
-/* =========================================================
-   ESCENA Y FONDO
-   ========================================================= */
+/* Escena y fondo */
 
 .auth-escena {
   min-height: 100vh;
@@ -25,9 +23,7 @@
     var(--color-fondo);
 }
 
-/* =========================================================
-   TARJETA PRINCIPAL
-   ========================================================= */
+/* Tarjeta principal */
 
 .auth-layout {
   width: 100%;
@@ -46,9 +42,7 @@
   box-shadow: var(--sombra-lg);
 }
 
-/* =========================================================
-   ILUSTRACIÓN
-   ========================================================= */
+/* Ilustración */
 
 .auth-ilustracion {
   position: relative;
@@ -133,9 +127,7 @@
   font: var(--fuente-cuerpo);
 }
 
-/* =========================================================
-   COLUMNA DEL FORMULARIO
-   ========================================================= */
+/* Columna del formulario */
 
 .auth-contenedor {
   min-width: 0;
@@ -148,9 +140,7 @@
   background: var(--color-superficie);
 }
 
-/* =========================================================
-   LOGO Y MARCA
-   ========================================================= */
+/* Logo y marca */
 
 .auth-marca {
   display: flex;
@@ -182,9 +172,7 @@
   font: var(--fuente-cuerpo);
 }
 
-/* =========================================================
-   CONTENIDO DEL FORMULARIO
-   ========================================================= */
+/* Contenido del formulario */
 
 .auth-etiqueta {
   display: block;
@@ -210,9 +198,7 @@
   font: var(--fuente-cuerpo);
 }
 
-/* =========================================================
-   FORMULARIO
-   ========================================================= */
+/* Formulario */
 
 .auth-formulario {
   display: flex;
@@ -291,11 +277,9 @@
   pointer-events: none;
 }
 
-/* =========================================================
-   GRID DE ALINEAMIENTOS
-   ========================================================= */
+/* Grid de alineamientos */
 
-/* Las nueve opciones en una cuadrícula de 3 x 3 */
+/* Los tres bandos en una fila */
 .auth-grid-alineamiento {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -350,9 +334,7 @@
   outline-offset: var(--espacio-1);
 }
 
-/* =========================================================
-   GRID DE AVATARES
-   ========================================================= */
+/* Grid de avatares */
 
 .auth-grid-avatares {
   display: grid;
@@ -360,7 +342,20 @@
   gap: var(--espacio-3);
 }
 
-.auth-opcion-avatar img {
+.auth-grid-avatares.con-ninguno {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.auth-avatar-vacio {
+  display: grid;
+  place-items: center;
+
+  background: linear-gradient(135deg, var(--color-primario), var(--color-secundario));
+  color: var(--color-sobre-primario);
+  font: var(--fuente-titular-3);
+}
+
+.auth-opcion-avatar :is(img, .auth-avatar-vacio) {
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
@@ -377,25 +372,23 @@
     box-shadow var(--transicion-media);
 }
 
-.auth-opcion-avatar:hover img {
+.auth-opcion-avatar:hover :is(img, .auth-avatar-vacio) {
   opacity: 1;
   transform: scale(1.05);
 }
 
-.auth-opcion-avatar.seleccionado img {
+.auth-opcion-avatar.seleccionado :is(img, .auth-avatar-vacio) {
   opacity: 1;
   border-color: var(--color-primario);
   box-shadow: var(--sombra-md);
 }
 
-.auth-opcion-avatar input:focus-visible + img {
+.auth-opcion-avatar input:focus-visible + :is(img, .auth-avatar-vacio) {
   outline: var(--borde-medio) solid var(--color-foco);
   outline-offset: var(--espacio-1);
 }
 
-/* =========================================================
-   MENSAJES DE ERROR
-   ========================================================= */
+/* Mensajes de error */
 
 .auth-error {
   padding: var(--espacio-3) var(--espacio-4);
@@ -412,9 +405,18 @@
   font-weight: bold;
 }
 
-/* =========================================================
-   BOTÓN
-   ========================================================= */
+.auth-exito {
+  padding: var(--espacio-3) var(--espacio-4);
+
+  border-radius: var(--radio-sm);
+  background: color-mix(in srgb, var(--color-exito) 15%, transparent);
+  color: var(--color-exito);
+
+  font: var(--fuente-cuerpo);
+  font-weight: var(--peso-semi);
+}
+
+/* Botón */
 
 .auth-formulario > button {
   width: 100%;
@@ -458,9 +460,7 @@
   cursor: not-allowed;
 }
 
-/* =========================================================
-   ENLACE INFERIOR
-   ========================================================= */
+/* Enlace inferior */
 
 .auth-enlace {
   margin-top: var(--espacio-5);
@@ -487,9 +487,7 @@
   text-decoration-color: var(--color-secundario);
 }
 
-/* =========================================================
-   REGISTRO — IMAGEN A LA DERECHA
-   ========================================================= */
+/* Registro: la imagen va a la derecha */
 
 .auth-layout:has(.auth-villanos) {
   grid-template-columns: minmax(var(--ancho-formulario-auth), 0.85fr) minmax(0, 1fr);
@@ -505,9 +503,7 @@
   grid-row: 1;
 }
 
-/* =========================================================
-   RESPONSIVE — TABLET
-   ========================================================= */
+/* Tablet */
 
 @media (max-width: 1000px) {
   .auth-escena {
@@ -542,9 +538,7 @@
   }
 }
 
-/* =========================================================
-   RESPONSIVE — MÓVIL
-   ========================================================= */
+/* Móvil */
 
 @media (max-width: 720px) {
   .auth-escena {
@@ -608,9 +602,7 @@
   }
 }
 
-/* =========================================================
-   RESPONSIVE — MÓVIL PEQUEÑO
-   ========================================================= */
+/* Móvil pequeño */
 
 @media (max-width: 420px) {
   .auth-escena {

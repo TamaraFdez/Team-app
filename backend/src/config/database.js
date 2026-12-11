@@ -1,25 +1,26 @@
-import mysql from 'mysql2/promise'
-//createpool para administrar conjunto de peticiones y administrarlas
-const db = mysql.createPool({
-  host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT || 3306),
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
-})
+import { Sequelize } from 'sequelize'
+
+const sequelize = new Sequelize(
+  process.env.DB_NAME,
+  process.env.DB_USER,
+  process.env.DB_PASSWORD,
+  {
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT || 3306),
+    dialect: 'mysql',
+    logging: false,
+    pool: { max: 10 },
+    define: {
+      timestamps: false,
+      underscored: true,
+      freezeTableName: true
+    }
+  }
+)
 
 export async function comprobarConexion() {
-  const conexion = await db.getConnection()
-
-  try {
-    await conexion.ping()
-    console.log('Conexión con MariaDB establecida correctamente')
-  } finally {
-    conexion.release()
-  }
+  await sequelize.authenticate()
+  console.log('Conexión con MariaDB establecida correctamente')
 }
 
-export default db
+export default sequelize

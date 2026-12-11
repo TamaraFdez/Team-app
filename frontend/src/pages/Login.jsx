@@ -12,7 +12,7 @@ export default function Login() {
   const [cargando, setCargando] = useState(false);
 
   const navigate = useNavigate();
-  const { guardarUsuario } = useAuth();
+  const { guardarUsuario, aviso } = useAuth();
 
   async function enviar(e) {
     e.preventDefault();
@@ -24,7 +24,7 @@ export default function Login() {
       guardarUsuario(data.usuario);
       navigate("/");
     } catch (err) {
-      setError(err.message || "No se ha podido iniciar sesión.");
+      setError(err.message || "No hemos podido identificarte.");
     } finally {
       setCargando(false);
     }
@@ -81,6 +81,7 @@ export default function Login() {
                 required
               />
 
+              {aviso && !error && <p className="auth-exito">{aviso}</p>}
               {error && <p className="auth-error">{error}</p>}
 
               <button type="submit" disabled={cargando}>
