@@ -1,15 +1,13 @@
-
-import db from './database.js'
+import sequelize from './database.js'
+import Personaje from '../models/Personaje.js'
 
 const API_URL = 'https://akabab.github.io/superhero-api/api/all.json'
 
 export async function cargarPersonajes() {
-  const [resultado] = await db.query(
-    'SELECT COUNT(*) AS total FROM personaje'
-  )
+  const total = await Personaje.count()
 
-  if (resultado[0].total > 0) {
-    console.log(`Ya existen ${resultado[0].total} personajes. No hace falta importarlos.`)
+  if (total > 0) {
+    console.log(`Ya existen ${total} personajes. No hace falta importarlos.`)
     return
   }
 
@@ -29,28 +27,11 @@ export async function cargarPersonajes() {
     throw new Error('La API no ha devuelto una lista válida de personajes')
   }
 
-  const conexion = await db.getConnection()
+  const filas = personajes.map(({ id, name, ...datos }) => ({ id, nombre: name, datos }))
 
-  try {
-    await conexion.beginTransaction()
+  await sequelize.transaction(async (transaction) => {
+    await Personaje.bulkCreate(filas, { transaction })
+  })
 
-    for (const personaje of personajes) {
-      const { id, name, ...datos } = personaje
-
-      await conexion.execute(
-        `INSERT INTO personaje (id, nombre, datos)
-         VALUES (?, ?, ?)`,
-        [id, name, JSON.stringify(datos)]
-      )
-    }
-
-    await conexion.commit()
-
-    console.log(`${personajes.length} personajes importados correctamente`)
-  } catch (error) {
-    await conexion.rollback()
-    throw error
-  } finally {
-    conexion.release()
-  }
+  console.log(`${personajes.length} personajes importados correctamente`)
 }

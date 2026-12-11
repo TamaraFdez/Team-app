@@ -1,133 +1,101 @@
-## Ejecutar con Docker
+# Docker
 
-### Requisitos
+Tenemos tres contenedores: el frontend, el backend y la base de datos (MariaDB).
+`docker-compose.yml` los levanta juntos dentro de una red interna en la que cada uno
+encuentra a los otros por su nombre (`backend`, `database`).
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado y abierto.
+Desde fuera solo se entra por el frontend. El backend no tiene ningún puerto
+abierto: las peticiones a `/api/...` le llegan a través de nginx en producción o de
+Vite en desarrollo. Gracias a eso no hemos tenido que pelearnos con CORS y la cookie
+de la sesión funciona a la primera.
 
-### Arrancar la aplicación
+## Antes de empezar
 
-Desde la carpeta raíz del proyecto (donde se encuentra `docker-compose.yml`):
+- Docker Desktop instalado y abierto. Si está cerrado, sale un error tipo
+  `failed to connect to the docker API`.
+- El `.env` en la raíz, copiado de `.env.example`.
 
-**Producción:**
+## El menú
 
 ```bash
-docker compose up --build -d
+node docker.js
 ```
 
-**Desarrollo:**
+1. Desarrollo, en http://localhost:5173
+2. Producción, en http://localhost:8081
+3. Parar los contenedores
+4. Pausarlos
+5. Reanudarlos
+6. Borrar los contenedores (los datos se quedan)
+7. Borrar los contenedores y la base de datos (pide confirmación)
+
+Si alguien prefiere los comandos a mano, desarrollo es:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 ```
 
-Cuando termine de arrancar, acceder a:
-
-- **Aplicación en producción:** http://localhost:8081
-- **Aplicación en desarrollo:** http://localhost:5173
-- **Comprobar el backend:** http://localhost:8081/api/health (producción) o http://localhost:5173/api/health (desarrollo). Debe devolver `{"ok":true}`.
-
-### Parar la aplicación
-
-Para detener y eliminar los contenedores:
-
-**Producción:**
+y producción:
 
 ```bash
-docker compose down
-```
-
-**Desarrollo:**
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.dev.yml down
-```
-
-Estos comandos eliminan los contenedores y la red, pero conservan el volumen de MariaDB y sus datos.
-
-**Importante:** para eliminar también los datos de la base de datos:
-
-```bash
-docker compose down -v
-```
-
-No ejecutar este último comando salvo que se quiera borrar la base de datos.
-
-### Comandos útiles
-
-| Comando | Para qué sirve |
-|---|---|
-| `docker compose up --build -d` | Construye las imágenes y arranca producción en segundo plano |
-| `docker compose up -d` | Arranca los servicios en segundo plano |
-| `docker compose down` | Para y elimina los contenedores |
-| `docker compose logs -f backend` | Muestra los logs del backend en tiempo real |
-| `docker compose logs -f frontend` | Muestra los logs del frontend en tiempo real |
-| `docker compose ps` | Muestra el estado de los contenedores |
-| `docker compose exec database mariadb -u teamapp_user -p teamapp` | Accede a la consola de MariaDB |
-
-Para los comandos de desarrollo, añadir los dos archivos Compose:
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.dev.yml [comando]
-```
-
-### Actualización del código
-
-**En desarrollo:**
-
-Los cambios realizados en los archivos del frontend y backend se reflejan automáticamente gracias a los volúmenes configurados en Docker:
-
-- React utiliza Vite y actualiza la interfaz mediante HMR.
-- El backend utiliza Nodemon, que reinicia el servidor cuando detecta cambios.
-
-No es necesario reconstruir las imágenes después de cada modificación.
-
-Si se añaden dependencias o se modifican los Dockerfiles, será necesario reconstruir las imágenes.
-
-**En producción:**
-
-Cuando los cambios estén terminados y comprobados en desarrollo, detener el entorno de desarrollo y ejecutar:
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.dev.yml down
 docker compose up --build -d
 ```
 
-Docker reconstruirá las imágenes utilizando el código actualizado del proyecto.
+`docker compose down` lo para y borra los contenedores, y con `-v` también se lleva
+la base de datos.
 
-### Cómo funciona
+## Desarrollo y producción
 
-- **Frontend:** aplicación React. En producción, Vite genera los archivos estáticos y Nginx los sirve. En desarrollo, Vite ejecuta el servidor de desarrollo.
-- **Backend:** API desarrollada con Node.js y Express, accesible internamente en el puerto 3000.
-- **Nginx:** en producción, recibe las peticiones del frontend y redirige las que empiezan por `/api/` al backend.
-- **Vite:** en desarrollo, utiliza un proxy para redirigir las peticiones `/api/` al backend.
-- **Base de datos:** MariaDB almacena los usuarios, personajes, equipos, reclutamientos e historial de misiones.
+En desarrollo, la carpeta del proyecto está montada dentro de los contenedores, así
+que cada vez que guardas se nota al momento: Vite refresca la página (HMR, viene de
+serie con Vite) y nodemon reinicia el backend. Solo hay que reconstruir si se instala
+una librería nueva o se toca un Dockerfile.
 
-Desde React se utilizan siempre rutas relativas para las peticiones a la API:
+En Windows, Docker no avisa al contenedor cuando cambia un archivo de la carpeta
+montada. Por eso Vite tiene `usePolling: true` en `vite.config.js` y nodemon arranca
+con `-L`: los dos miran los archivos cada poco en vez de esperar el aviso. Sin eso,
+el backend se queda con el código viejo hasta que lo reinicias.
 
-```javascript
-fetch('/api/...')
-```
+En producción el frontend se compila y lo sirve nginx, y el código queda copiado
+dentro de la imagen, así que cualquier cambio pide volver a construir.
 
-### Inicialización de la base de datos
+`docker-compose.dev.yml` no repite todo el compose: solo cambia lo necesario (otro
+Dockerfile, los volúmenes con el código y el puerto 5173).
 
-Al iniciar el backend:
+## La base de datos
 
-1. Comprueba la conexión con MariaDB.
-2. Crea las tablas necesarias si todavía no existen.
-3. Comprueba si ya hay personajes almacenados.
-4. Si la tabla está vacía, descarga los personajes de la API de Akabab y los almacena en la base de datos.
-5. Finalmente, inicia el servidor Express.
+La base de datos en sí la crea MariaDB la primera vez que arranca, con los datos
+del `.env`. Las tablas las crea el backend al arrancar aplicando las migraciones
+(`backend/src/migrations/`), y justo después descarga los personajes si la tabla
+está vacía.
 
-Los datos se conservan en un volumen Docker llamado `mariadb_data`, por lo que no se pierden al detener los contenedores.
+Todo se guarda en el volumen `mariadb_data`, así que no se pierde aunque paremos o
+borremos los contenedores.
 
-### Problemas comunes
+Para cambiar una tabla **no se edita la migración que ya existe**: se crea otra
+nueva. Cada migración se aplica una sola vez y queda apuntada en la tabla
+`migraciones`, así que al hacer pull y arrancar, el backend aplica solo las que os
+falten sin borrar ningún dato. Cómo se hace está en
+[backend/README.md](backend/README.md#migraciones).
 
-- **`ports are not available` / puerto 8081 ocupado:** otro programa está utilizando ese puerto. Cambiar el número de la izquierda en `docker-compose.yml` (por ejemplo, `"8082:80"`).
+## Cuando algo falla
 
-- **`npm ci` falla:** comprobar que `package.json` y `package-lock.json` están sincronizados. Ejecutar `npm install` en la carpeta correspondiente y volver a construir.
+**`ports are not available`**: algún programa ya está usando el 8081 o el 5173. Se
+cierra, o se cambia el número de la izquierda en el compose (`"8082:80"`).
 
-- **404 al recargar una página (por ejemplo, `/equipos`):** comprobar que `nginx.conf` contiene `try_files $uri $uri/ /index.html;`.
+**502 Bad Gateway al llamar a `/api`**: el backend se ha caído. `docker compose logs -f backend`
+dice por qué.
 
-- **502 Bad Gateway en `/api/`:** el backend no está funcionando correctamente. Consultar los registros con `docker compose logs -f backend`.
+**En Windows arranca y en Linux no**: casi siempre es un `import` con mayúsculas que
+no coinciden con el nombre del archivo. A Windows le da igual, a Linux no. Nos pasó
+con un archivo de la carpeta `config`.
 
-- **La base de datos no se inicializa:** comprobar que MariaDB está saludable y revisar los registros del backend. También se puede comprobar el estado con `docker compose ps`.
+**404 al recargar `/equipos` en producción**: nginx necesita
+`try_files $uri $uri/ /index.html;`. Ya está en `frontend/nginx.conf`.
+
+**`Cannot find package 'sequelize'` (o cualquier otra librería) en desarrollo**:
+el contenedor está usando un `node_modules` viejo. La opción 1 del menú ya lo
+renueva; a mano, añadid `-V` al `up`.
+
+**Falla `npm ci` al construir**: `package.json` y `package-lock.json` no coinciden. Un
+`npm install` en esa carpeta y a construir otra vez.

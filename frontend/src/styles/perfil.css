@@ -1,0 +1,104 @@
+.perfil {
+  max-width: var(--ancho-perfil);
+  margin: 0 auto;
+  padding: var(--espacio-4);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+}
+
+.perfil-tarjeta {
+  padding: var(--espacio-5);
+
+  background: var(--color-superficie);
+  border: var(--borde-medio) solid var(--color-contorno);
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-md);
+}
+
+.perfil-resumen {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-5);
+}
+
+.perfil-avatar {
+  width: var(--tamano-avatar-lg);
+  height: var(--tamano-avatar-lg);
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+
+  border: var(--borde-grueso) solid var(--color-primario);
+  border-radius: var(--radio-total);
+  background: linear-gradient(135deg, var(--color-primario), var(--color-secundario));
+  box-shadow: var(--sombra-md);
+
+  color: var(--color-sobre-primario);
+  font: var(--fuente-titular-1);
+}
+
+.perfil-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.perfil-nombre {
+  overflow-wrap: anywhere;
+}
+
+.perfil-alineamiento {
+  --color-alineamiento: var(--color-primario);
+
+  display: inline-flex;
+  margin-top: var(--espacio-2);
+  padding: var(--espacio-1) var(--espacio-3);
+
+  border: var(--borde-fino) solid var(--color-alineamiento);
+  border-radius: var(--radio-total);
+  background: color-mix(in srgb, var(--color-alineamiento) 15%, transparent);
+  color: var(--color-alineamiento);
+
+  font: var(--fuente-boton);
+}
+
+.perfil-alineamiento.heroe {
+  --color-alineamiento: var(--color-heroe);
+}
+
+.perfil-alineamiento.neutral {
+  --color-alineamiento: var(--color-neutral);
+}
+
+.perfil-alineamiento.villano {
+  --color-alineamiento: var(--color-villano);
+}
+
+.perfil-titulo {
+  margin-bottom: var(--espacio-4);
+  font: var(--fuente-titular-3);
+}
+
+@media (max-width: 600px) {
+  .perfil {
+    padding: 0;
+    gap: var(--espacio-4);
+  }
+
+  .perfil-tarjeta {
+    padding: var(--espacio-4);
+  }
+
+  .perfil-resumen {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .auth-grid-avatares.con-ninguno {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

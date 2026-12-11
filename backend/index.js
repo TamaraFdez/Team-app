@@ -1,7 +1,7 @@
 import 'dotenv/config'
 import app from './src/app.js'
 import { comprobarConexion } from './src/config/database.js'
-import { inicializarTablas } from './src/config/initDatabase.js'
+import { ejecutarMigraciones } from './src/config/migraciones.js'
 import { cargarPersonajes } from './src/config/seedCharacters.js'
 
 const PORT = process.env.PORT || 3000
@@ -10,7 +10,7 @@ async function iniciarServidor() {
   try {
     await comprobarConexion()
 
-    await inicializarTablas()
+    await ejecutarMigraciones()
 
     await cargarPersonajes()
 

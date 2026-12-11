@@ -52,7 +52,7 @@ async function menu() {
 
   switch (opcion) {
     case '1':
-      await ejecutar([...dev, 'up', '--build'])
+      await ejecutar([...dev, 'up', '--build', '-V'])
       break
 
     case '2':
