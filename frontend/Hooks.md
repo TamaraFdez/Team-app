@@ -229,7 +229,7 @@ datos al backend, para que la página solo tenga que hacer:
 const { equipos, cargando, error } = useEquipos();
 ```
 
-El código completo de cómo quedaría está en [Peticiones.md](Peticiones.md), en el
+El código completo debería quedar parecido a como está explicado en [Peticiones.md](Peticiones.md), en el
 apartado "Cargar datos al entrar en la página".
 
 Cada componente que usa un hook personalizado tiene su propio estado. Si dos
