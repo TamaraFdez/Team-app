@@ -46,6 +46,16 @@ export async function ObtenerPersonaje(req, res) {
   }
 }
 
+export async function ContarPersonajes(req, res) {
+  try {
+    const [filas] = await db.execute('SELECT count(id) as Count FROM personaje')
+    const cuenta = filas[0]["Count"]
+    res.json(cuenta)
+  } catch (error) {
+    errorServidor(res, 'contando el personaje', error)
+  }
+}
+
 export async function listarEquipos(req, res) {
   try {
     const [filas] = await db.execute(

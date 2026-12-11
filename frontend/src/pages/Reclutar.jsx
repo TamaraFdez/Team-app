@@ -7,15 +7,16 @@ import RecruitCard from '../components/recruit/RecruitCard';
 import '../styles/recruit.css';
 
 export default function Reclutar() {
-  const [charData, setCharData] = useState(null);
+  const [charData, setCharData] = useState(null)
 
   useEffect(() => {
     async function cargarPersonaje() {
-      //todo: random rango automático y sin repetidos
+      const total = await getCharTotal()
+      //todo: random sin repetidos
       let charFound = false
       let data
       while (!charFound) {
-        let randomID = Math.floor(Math.random() * 564) + 1
+        let randomID = Math.floor(Math.random() * total) + 1
         data = await getCharData(randomID)
         if (!data.datos) {
           charFound = false
@@ -60,6 +61,16 @@ async function getCharData(id) {
     let response = await fetch(`/api/personajes/${id}`)
     let data = await response.json()
     return data
+  } catch (error) {
+    console.log(error)
+  }
+}
+
+async function getCharTotal() {
+  try {
+    let response = await fetch(`/api/recuento-personajes`)
+    let count = await response.json()
+    return count
   } catch (error) {
     console.log(error)
   }
