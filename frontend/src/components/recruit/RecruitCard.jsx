@@ -11,6 +11,7 @@ export default function RecruitCard(recruitInfo) {
   const durability = recruitInfo.stats["durability"];
   const power = recruitInfo.stats["power"];
   const combat = recruitInfo.stats["combat"];
+  const alignment = recruitInfo.alignment === 'good' ? 'Héroe' : recruitInfo.alignment === 'bad' ? 'Villano' : '????'
 
   return (
     <div className="recruit-card">
@@ -20,7 +21,7 @@ export default function RecruitCard(recruitInfo) {
         <h3 className="recruit-name">{recruitInfo.name}</h3>
         <h4 className="recruit-aka">{recruitInfo.aka}</h4>
         <div className="recruit-data-pills">
-          <DataPill title="Alineamiento" icon={alignmentIcon} text="Héroe" />
+          <DataPill title="Alineamiento" icon={alignmentIcon} text={alignment} />
           <DataPill title="Altura" icon={heightIcon} text={recruitInfo.height} />
           <DataPill title="Peso" icon={weightIcon} text={recruitInfo.weight} />
         </div>

@@ -23,6 +23,39 @@ export async function listarPersonajes(req, res) {
   }
 }
 
+export async function ObtenerPersonaje(req, res) {
+  try {
+    const { id } = req.params
+    const [filas] = await db.execute(
+      'SELECT id, nombre, datos FROM personaje WHERE id = ? ORDER BY nombre',
+      [id]
+    )
+
+    if (filas.length === 0) {
+      return res.status(404).json({ mensaje: 'Personaje no encontrado' })
+    }
+
+    const personaje = {
+      ...filas[0],
+      datos: leerJSON(filas[0].datos),
+    }
+
+    res.json(personaje)
+  } catch (error) {
+    errorServidor(res, 'al obtener el personaje', error)
+  }
+}
+
+export async function ContarPersonajes(req, res) {
+  try {
+    const [filas] = await db.execute('SELECT count(id) as Count FROM personaje')
+    const cuenta = filas[0]["Count"]
+    res.json(cuenta)
+  } catch (error) {
+    errorServidor(res, 'contando el personaje', error)
+  }
+}
+
 export async function listarEquipos(req, res) {
   try {
     const [filas] = await db.execute(
